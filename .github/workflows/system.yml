@@ -14,7 +14,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '24'
       - name: Contrats et intégration backend
@@ -39,6 +39,8 @@ jobs:
         env:
           APP_URL: http://127.0.0.1:8080
         run: npm run test:e2e
+      - name: Vérifier la réception SMTP réelle et le rappel sans météo
+        run: python3 scripts/verify-mail.py
       - name: Vérifier la persistance après redémarrage du backend
         run: |
           docker compose restart backend
@@ -46,6 +48,7 @@ jobs:
             if curl -fsS http://127.0.0.1:8080/api/hikes > /tmp/after.json; then break; fi
             sleep 2
           done
+          curl -fsS http://127.0.0.1:8080/api/hikes > /tmp/after.json
           docker compose exec -T db psql -U cairn -d cairn -Atc "SELECT count(*) FROM app_records WHERE kind='hike'" | tee /tmp/hike-count
           test "$(cat /tmp/hike-count)" -ge 4
           docker compose exec -T db psql -U cairn -d cairn -Atc "SELECT count(*) FROM app_records WHERE payload LIKE '%@cairn.test%'" | tee /tmp/plaintext-count

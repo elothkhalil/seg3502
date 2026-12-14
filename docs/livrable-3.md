@@ -10,13 +10,11 @@
 | Membre | Numéro étudiant | Identifiant GitHub | Contribution déclarée |
 |---|---|---|---|
 | Mohamed Khalil EL OTHMANI | 300389979 | elothkhalil | 50 % |
-| Mohamed Khalil Mehdaoui | 300371110 | À compléter par le membre | 50 % |
+| Mohamed Khalil Mehdaoui | 300371110 | Non communiqué | 50 % |
 
 ## 1. Résumé
 
-Le livrable transforme les commandes métier et contrats du livrable 2 en application utilisable. Une interface Angular communique avec une API Kotlin/Spring Boot. Les comptes, profils, randonnées, inscriptions, projections et notifications sont conservés dans PostgreSQL. Une session authentifiée protège les opérations privées; l’organisateur et l’administrateur disposent d’écrans adaptés à leurs responsabilités.
-
-Le parcours public affiche des sorties et leur tracé CCN. Le membre peut créer son compte sur invitation, s’inscrire, rejoindre une liste d’attente, se désinscrire et modifier son profil. L’organisateur publie et annule ses sorties. L’administration gère les adhésions et certifications, consulte l’utilisation des sentiers et déclenche les traitements. Les rappels continuent lorsque le fournisseur météo est injoignable. Le bonus cartographique permet de sélectionner un rendez-vous distinct du tracé et de le publier.
+Ce document présente à l’équipe du club et au correcteur l’application complète du livrable 3, son architecture, ses choix de sécurité et son déploiement. Il décrit les évolutions depuis le livrable 2, l’interface et ses parcours, les preuves de validation et la démonstration, dont le bonus cartographique.
 
 ## 2. Contributions
 
@@ -71,6 +69,8 @@ Les paquets `domain` restent indépendants du transport et de la persistance. Le
 | Disponibilité externe | Délais HTTP courts, copie CCN locale, météo facultative, notifications en attente si SMTP échoue. | Pas de faux succès d’envoi. Open-Meteo indisponible produit un rappel sans avertissement. |
 | Évolutivité | Ports météo/courriel/cartographie, contrôleurs minces, contrats automatisés. | Changer de fournisseur affecte son adaptateur plutôt que les règles du club. |
 | Expérience utilisateur | États explicites, retour de succès/erreur, filtres, carte avec attribution, formulaires étiquetés et mise en page adaptative. | Les couches cartographiques restent soumises à la connexion et aux conditions du fournisseur. |
+
+L’inscription initiale sur invitation reste accessible au visiteur conformément au glossaire des exigences. L’obtention du jeton CSRF et l’état de santé sont des points techniques publics; ils n’exposent aucune fonctionnalité privée ni données de randonneur.
 
 Le transport des courriels de démonstration utilise Mailpit, véritable serveur SMTP local. Les adresses `@cairn.test` ne correspondent pas à des membres réels. En exploitation, configurer un relais SMTP authentifié et chiffré plutôt que Mailpit.
 
@@ -156,7 +156,7 @@ flowchart LR
 ![Accueil et catalogue](livrable3/accueil.png)
 ![Inscription confirmée](livrable3/inscription.png)
 
-## 7. Bonus cartographique
+## 7. Fonctionnalité bonus : Carte de randonnée
 
 Le fournisseur est isolé dans `frontend/src/map-adapter.ts` derrière l’interface `MapAdapter`; seul l’adaptateur importe Leaflet. Le composant reçoit les lignes et le point; il émet un choix géographique. Le service web ne dépend d’aucune classe Leaflet.
 
@@ -205,6 +205,8 @@ La démonstration suit les rôles visiteur, randonneur, organisateur et administ
 
 **Tâches confiées :** réaliser l’application à partir des contrats du livrable 2; proposer une interface et un adaptateur cartographique; implémenter les adaptateurs réels; ajouter des tests d’intégration et un parcours de bout en bout; structurer le rapport. Les données géographiques proviennent de la CCN et ne sont pas générées par l’outil.
 
+**Parties concernées :** `backend/src/main/kotlin/ca/cairn/carhms/infrastructure/`, les extensions des DTO, objets-valeurs et services applicatifs, `frontend/`, les tests d’intégration et scénarios additionnels, `compose.yml`, les Dockerfiles, les workflows et le présent rapport. Les contrats du livrable 2 servent de référence de comportement; leur présence ne signifie pas que le nouveau code a été vérifié manuellement ligne par ligne.
+
 **Vérifications :** exécution des contrats existants et des extensions, compilation de production Angular, tests HTTP/JDBC, test Playwright des parcours, examen de captures, contrôle du déploiement et des journaux. Ces vérifications mesurent les comportements couverts; elles ne prouvent pas l’absence de toute erreur. La narration de la vidéo est une voix de synthèse; les images montrent l’application en cours d’exécution.
 
 ## 11. Références
@@ -218,3 +220,4 @@ La démonstration suit les rôles visiteur, randonneur, organisateur et administ
 7. [Leaflet](https://leafletjs.com/reference.html) et [attribution OpenStreetMap](https://www.openstreetmap.org/copyright).
 8. [Mailpit](https://mailpit.axllent.org/docs/) et [Docker Compose](https://docs.docker.com/compose/).
 9. [PostgreSQL : verrous explicites](https://www.postgresql.org/docs/17/explicit-locking.html).
+10. [Déclaration d’utilisation des LLM — guide indiqué par l’énoncé](https://llm-guidelines.org/guidelines/declare-usage/).
