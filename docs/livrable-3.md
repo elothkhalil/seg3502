@@ -201,7 +201,7 @@ La démonstration suit les rôles visiteur, randonneur, organisateur et administ
 
 ## 10. Utilisation d’outils d’IA générative
 
-**Outil :** OpenAI Codex, assistant de développement dans l’application de bureau. La version exacte du modèle n’est pas exposée de façon vérifiable dans les fichiers du projet; aucun numéro n’est inventé. Utilisation pour ce livrable 3 : génération et modification de Kotlin, TypeScript, HTML/CSS, configurations Docker/CI, tests, documentation et préparation du scénario de démonstration.
+**Outil :** OpenAI Codex, assistant de développement dans l’application de bureau **26.217.1959 (build 669)**. La version exacte du modèle n’est pas exposée de façon vérifiable dans les fichiers du projet; aucun numéro n’est inventé. Utilisation pour ce livrable 3 : génération et modification de Kotlin, TypeScript, HTML/CSS, configurations Docker/CI, tests, documentation et préparation du scénario de démonstration.
 
 **Tâches confiées :** réaliser l’application à partir des contrats du livrable 2; proposer une interface et un adaptateur cartographique; implémenter les adaptateurs réels; ajouter des tests d’intégration et un parcours de bout en bout; structurer le rapport. Les données géographiques proviennent de la CCN et ne sont pas générées par l’outil.
 
