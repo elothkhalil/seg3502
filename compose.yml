@@ -1,0 +1,50 @@
+name: cairn
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: cairn
+      POSTGRES_USER: cairn
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-local-demo-password}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cairn -d cairn"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  mail:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:8025:8025"
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/cairn
+      DB_USER: cairn
+      DB_PASSWORD: ${DB_PASSWORD:-local-demo-password}
+      SMTP_HOST: mail
+      SMTP_PORT: 1025
+      KEY_FILE: /data/keys/aes.key
+      DEMO_MODE: ${DEMO_MODE:-true}
+      SEED_DEMO: ${SEED_DEMO:-true}
+    volumes:
+      - keys:/data/keys
+    depends_on:
+      db:
+        condition: service_healthy
+      mail:
+        condition: service_started
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:80"
+    depends_on:
+      - backend
+volumes:
+  database:
+  keys:

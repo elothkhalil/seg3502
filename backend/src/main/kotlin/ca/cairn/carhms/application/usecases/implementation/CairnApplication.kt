@@ -41,7 +41,7 @@ class CairnApplication(private val identity: IdentityFacade,private val members:
         .sortedWith(compareBy({it.details.startsAt},{it.id})).map { h -> HikeSummary(h.id,h.details.title,h.details.description,h.trail.ccnId,h.trail.name,
             TrailDifficulty.entries[h.trail.difficulty-1],h.trail.meetingPoint,h.details.startsAt,h.details.durationMinutes,h.details.deadline,h.details.capacity,
             h.details.capacity-h.confirmed,members.get(h.organizerId).profile.name,h.status == HikeStatus.FULL,user?.let { h.trail.difficulty <= minOf(4,it.profile.skill+1) },
-            user?.let { it.membership == Membership.ACTIVE },h.trail.asOf) }
+            user?.let { it.membership == Membership.ACTIVE },h.trail.asOf,(h.details.meetingPoint ?: h.trail.geometry.firstOrNull()?.firstOrNull())?.let { MeetingPointQuery(it.latitude,it.longitude) },h.trail.geometry.map { line -> line.map { MeetingPointQuery(it.latitude,it.longitude) } }) }
     }
     override fun registerHiker(query: RegisterHikerQuery): UUID {
         // Fingerprint hashes secrets; neither the request nor credentials are logged or persisted in clear text.
@@ -57,7 +57,7 @@ class CairnApplication(private val identity: IdentityFacade,private val members:
         }
     }
     override fun createHike(query: CreateHikeQuery): UUID = command(query.requestId,"create",query.toString()) {
-        val organizer=members.get(identity.authenticated());val h=planning.create(organizer,trails.get(query.trailCcnId),HikeDetails(query.title,query.description,query.startsAt,query.durationMinutes,query.registrationDeadline,query.capacity),now())
+        val organizer=members.get(identity.authenticated());val h=planning.create(organizer,trails.get(query.trailCcnId),HikeDetails(query.title,query.description,query.startsAt,query.durationMinutes,query.registrationDeadline,query.capacity,query.meetingPoint?.let { GeoPoint(it.latitude,it.longitude) }),now())
         event("HikeCreated",h.id);h.id
     }
     override fun signUpForHike(query: SignUpForHikeQuery): UUID = command(query.requestId,"join",query.toString()) {
@@ -96,9 +96,9 @@ class CairnApplication(private val identity: IdentityFacade,private val members:
     override fun sendHikeReminder(query: SendHikeReminderQuery) { identity.system();transactions.atomic {
         val h=planning.get(query.hikeId)
         if(h.status in setOf(HikeStatus.CANCELLED,HikeStatus.FINISHED) || now() < h.details.startsAt.minus(Duration.ofHours(24)) || now() >= h.details.startsAt) return@atomic
-        val forecast=runCatching { weather.forecast(h.trail.meetingPoint,h.details.startsAt) }.getOrNull()
+        val forecast=runCatching { weather.forecast((h.details.meetingPoint ?: h.trail.geometry.firstOrNull()?.firstOrNull())?.let { "${it.latitude},${it.longitude}" } ?: h.trail.meetingPoint,h.details.startsAt) }.getOrNull()
         val warning=if(forecast in setOf("RAIN","SNOW")) " Warning:$forecast" else ""
-        h.registrations.filter { it.status == RegistrationStatus.CONFIRMED }.forEach { queue(h,it,"REMINDER","${h.details.startsAt} ${h.trail.name} ${h.trail.meetingPoint}$warning") }
+        h.registrations.filter { it.status == RegistrationStatus.CONFIRMED }.forEach { queue(h,it,"REMINDER","${h.details.startsAt} ${h.trail.name} ${h.trail.meetingPoint} ${h.details.meetingPoint?.let { "${it.latitude}, ${it.longitude}" } ?: ""}$warning") }
     };deliverPending() }
     private fun queue(h: Hike,r: Registration,kind: String,body: String) {
         val key=if(kind == "REMINDER") "${h.id}:${r.id}:$kind" else "${h.id}:${r.id}:$kind:${r.sequence}:${r.status}"

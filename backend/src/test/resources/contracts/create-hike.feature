@@ -222,3 +222,34 @@ Fonctionnalité: Contrat exécutable de createHike
       | error | REQUEST_CONFLICT |
       | hikesAdded | 1 |
       | factoryHike | 1 |
+
+  Scénario: Point de rencontre personnalisé conservé par le domaine
+    Étant donné le contexte métier suivant
+      | role | ORGANIZER |
+      | meetingLatitude | 45.42 |
+      | meetingLongitude | -75.7 |
+    Quand la commande "create" est exécutée
+    Alors les observations métier sont
+      | error | NONE |
+      | hikesAdded | 1 |
+      | createdMeetingLatitude | 45.42 |
+      | createdMeetingLongitude | -75.7 |
+
+  Scénario: Latitude de rencontre invalide refusée sans création
+    Étant donné le contexte métier suivant
+      | role | ORGANIZER |
+      | meetingLatitude | 91 |
+    Quand la commande "create" est exécutée
+    Alors les observations métier sont
+      | error | INVALID_MEETING_POINT |
+      | unchanged | true |
+
+  Scénario: Longitude de rencontre invalide refusée sans création
+    Étant donné le contexte métier suivant
+      | role | ORGANIZER |
+      | meetingLatitude | 45.42 |
+      | meetingLongitude | 181 |
+    Quand la commande "create" est exécutée
+    Alors les observations métier sont
+      | error | INVALID_MEETING_POINT |
+      | unchanged | true |

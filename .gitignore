@@ -6,3 +6,10 @@
 __pycache__/
 *.pyc
 .env
+
+.local/
+node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/playwright-report/
+frontend/test-results/

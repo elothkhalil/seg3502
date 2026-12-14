@@ -71,7 +71,7 @@ class ContractSteps {
         return when(command) {
             "browse"->w.app.browseHikes(BrowseHikesQuery(trailName=config["search"],includeFull=bool("includeFull",false),difficulty=config["filterDifficulty"]?.let { TrailDifficulty.entries[it.toInt()-1] }))
             "register"->w.app.registerHiker(RegisterHikerQuery(request,value("invitation","INV-1"),value("email","new@example.org"),"Secret-not-logged",profileQuery(),waiver()))
-            "create"->w.app.createHike(CreateHikeQuery(request,value("trail","CCN-1"),value("title","Titre"),"Description",h.details.startsAt,int("duration",120),h.details.deadline,int("capacity",2)))
+            "create"->w.app.createHike(CreateHikeQuery(request,value("trail","CCN-1"),value("title","Titre"),"Description",h.details.startsAt,int("duration",120),h.details.deadline,int("capacity",2),config["meetingLatitude"]?.let { MeetingPointQuery(it.toDouble(),value("meetingLongitude","-75.7").toDouble()) }))
             "join"->w.app.signUpForHike(SignUpForHikeQuery(request,w.hikeId))
             "withdraw"->{ val r=h.registrations.find { it.memberId == w.memberId } ?: h.registrations.first();w.app.cancelSignUp(CancelSignUpQuery(request,r.id)) }
             "profile"->w.app.updateProfile(UpdateProfileQuery(request,int("expectedVersion",0).toLong(),profileQuery(),if(bool("provideWaiver",false))waiver() else null))
@@ -149,6 +149,8 @@ class ContractSteps {
             "chronological"->{val summaries=(result as List<*>).map { it as HikeSummary };assertEquals(summaries.map { it.startsAt }.sorted(),summaries.map { it.startsAt })}
             "auditActor"->assertEquals(if(expected=="SYSTEM")"SYSTEM" else w.actor.auditId,h.transitions.last().actor)
             "factoryMember"->assertEquals(expected.toInt(),w.createdMembers)
+            "createdMeetingLatitude"->assertEquals(expected.toDouble(),w.planning.get(result as UUID).details.meetingPoint!!.latitude)
+            "createdMeetingLongitude"->assertEquals(expected.toDouble(),w.planning.get(result as UUID).details.meetingPoint!!.longitude)
             "factoryHike"->assertEquals(expected.toInt(),w.createdHikes)
             "passwordProtected"->assertTrue(w.accountStore.values.all { !it.passwordHash.contains("Secret-not-logged") })
             "fifo"->{val active=h.registrations.filter { it.status==RegistrationStatus.CONFIRMED };assertTrue(active.any { it.sequence==expected.toLong() })}

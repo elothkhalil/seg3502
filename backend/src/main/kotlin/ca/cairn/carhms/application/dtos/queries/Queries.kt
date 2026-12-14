@@ -66,6 +66,7 @@ data class RecordCertificationQuery(
 )
 data class CloseHikeQuery(val requestId: UUID, val hikeId: UUID)
 data class SendHikeReminderQuery(val requestId: UUID, val hikeId: UUID)
+data class MeetingPointQuery(val latitude: Double,val longitude: Double)
 data class CreateHikeQuery(
     val requestId: UUID,
     val trailCcnId: String,
@@ -74,6 +75,7 @@ data class CreateHikeQuery(
     val startsAt: Instant,
     val durationMinutes: Int,
     val registrationDeadline: Instant,
-    val capacity: Int
+    val capacity: Int,
+    val meetingPoint: MeetingPointQuery? = null
 )
 data class CancelHikeQuery(val requestId: UUID, val hikeId: UUID, val reason: String)

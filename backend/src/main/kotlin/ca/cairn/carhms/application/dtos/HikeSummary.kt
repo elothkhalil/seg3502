@@ -22,5 +22,7 @@ data class HikeSummary(
     val full: Boolean,
     val levelCompatible: Boolean?,
     val membershipAllowsSignUp: Boolean?,
-    val trailDataAsOf: Instant
+    val trailDataAsOf: Instant,
+    val meetingCoordinates: ca.cairn.carhms.application.dtos.queries.MeetingPointQuery? = null,
+    val geometry: List<List<ca.cairn.carhms.application.dtos.queries.MeetingPointQuery>> = emptyList()
 )

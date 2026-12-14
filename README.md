@@ -1,42 +1,91 @@
-# CAR-HMS - Domaine et contrats
+# CAR-HMS — application du Club Cairn
 
-SEG 3502 - Automne 2026. Système de gestion des événements de randonnée du Club Cairn.
+SEG 3502 · Automne 2026 · Livrable 3
 
-## Documents
+Application Angular/TypeScript et Kotlin/Spring Boot : comptes, randonnées, inscriptions, liste d’attente, administration, rapports, notifications et carte interactive.
 
-- [Livrable 2 : domaine et réalisations](docs/livrable-2.md) : hypothèses, agrégats, 7 diagrammes de classes et 22 diagrammes de séquence.
-- [Validation et intégration continue](docs/etat-technique-livrable-2.md) : résultats mesurés et liens des exécutions.
-- [Livrable 1](rapport/Livrable1_CAR-HMS.pdf) : document initial conservé.
-- [Contrats initiaux archivés](docs/contrats-livrable-1/) : prose du livrable 1 avant leur précision pour l’exécution.
+## Démarrage complet
 
-## Exécution
+Installer Docker avec Compose v2, puis, depuis la racine :
 
-Prérequis : JDK 17. Le wrapper télécharge Gradle 8.12 et vérifie sa somme SHA-256.
+```sh
+docker compose up --build
+```
+
+`docker compose up` reconstruit également les images absentes. La première construction télécharge les dépendances; attendre le démarrage du backend.
+
+- Application : http://localhost:8080
+- Boîte de courriels de démonstration Mailpit : http://localhost:8025
+- Arrêt : `docker compose down` (données conservées).
+
+PostgreSQL et SMTP ne sont pas exposés sur l’hôte. Deux volumes distincts conservent la base et la clé de chiffrement. Conserver les deux ensemble lors d’une sauvegarde; perdre la clé rend la base illisible. Ne pas supprimer les volumes pour un simple redémarrage.
+
+## Comptes et invitations
+
+Mot de passe de tous les comptes de démonstration : **`CairnDemo2026!`**.
+
+| Fonction | Courriel |
+|---|---|
+| Administrateur | admin@cairn.test |
+| Organisateur certifié | organisateur@cairn.test |
+| Randonneur | randonneur@cairn.test |
+
+Codes utilisables une seule fois : `CAIRN-2026-A`, `CAIRN-2026-B`, `CAIRN-2026-MINEUR`. Le code ne définit pas l’âge : le formulaire exige une décharge et un tuteur pour un mineur. Les dates des sorties initiales sont calculées lors de la création de la base (+2, +3 et +4 jours). Les données ne sont pas réinitialisées au redémarrage.
+
+## Déclencher les traitements sans attendre
+
+1. S’inscrire à une sortie avec un randonneur.
+2. Se connecter comme administrateur → **Administration → Traitements et démonstration**.
+3. **Exécuter les traitements** déclenche fermeture, fin des événements, préparation des rappels puis livraison SMTP. Le planificateur exécute aussi ces commandes toutes les 30 secondes.
+4. Pour tester un rappel proche du départ, avancer l’horloge métier par pas de 12 ou 24 heures. Le panneau affiche l’heure utilisée; l’horloge système ne change pas.
+5. **Simuler une panne météo** remplace réellement l’URL Open-Meteo par `http://127.0.0.1:9/unavailable`. Un rappel reste envoyé, sans avertissement météo. Vérifier le panneau et Mailpit. Rétablir ensuite le service.
+
+Les commandes de démonstration exigent le rôle administrateur. `DEMO_MODE=false` interdit l’avance et la substitution météo. Le décalage de démonstration est en mémoire et revient à zéro au redémarrage. Les rappels déjà enregistrés ne sont pas recréés. Utiliser une base de démonstration fraîche pour rejouer intégralement le scénario automatisé.
+
+## Développement et vérification
+
+Prérequis : JDK 17, Node.js 24 et npm. Le wrapper télécharge Gradle avec vérification SHA-256.
 
 ```sh
 ./gradlew test --no-daemon --console=plain
+./gradlew :backend:bootRun
 ```
 
-Les 11 fonctionnalités Cucumber exécutent les commandes applicatives; les tests JUnit complémentaires couvrent les projections historiques et les saisons. Aucun service réseau, base de données ou serveur Spring n’est nécessaire à ces tests.
+Sans configuration PostgreSQL, le backend utilise une vraie base H2 fichier dans `.local/`, une clé locale et SMTP sur localhost:1025. L’absence de serveur SMTP conserve les notifications en attente; elle ne simule pas un envoi réussi.
 
-Rapports générés :
+Dans un deuxième terminal :
 
-- `backend/build/reports/tests/test/index.html`
-- `backend/build/reports/cucumber/contracts.html`
-- `backend/build/reports/cucumber/contracts.json`
-- `backend/build/test-results/`
+```sh
+cd frontend
+npm ci
+npm start
+```
 
-## Structure
+Interface : http://127.0.0.1:4200; API via proxy vers le port 8090. Pour une compilation de production : `npm run build`.
 
-- `backend/src/main/kotlin/ca/cairn/carhms/domain/` : 7 sous-domaines, entités, objets-valeurs, façades et interfaces de fabriques/dépôts.
-- `domain/Domain.kt` : noyau commun des erreurs et événements; pas un sous-domaine supplémentaire.
-- `application/usecases/implementation/CairnApplication.kt` : implémentation des 9 interfaces et 11 commandes.
-- `application/services/` : ports de transaction, idempotence, météo, courriel et hachage.
-- `backend/src/test/kotlin/` : étapes, fabriques et dépôts en mémoire, contexte par thread, transaction avec restauration et tests complémentaires.
-- `backend/src/test/resources/contracts/` : contrats exécutables avec fixtures et observations explicites.
+Test navigateur sur un environnement Docker **neuf et jetable** :
 
-Les fabriques et dépôts de production restent des interfaces : leurs implémentations réelles relèvent du livrable 3. Le hacheur des tests est explicitement un stub, pas un dispositif de stockage sécurisé pour la production.
+```sh
+cd frontend
+npm ci
+npx playwright install chromium
+APP_URL=http://127.0.0.1:8080 npm run test:e2e
+```
 
-## Intégration continue
+Ce test consomme une invitation, crée un compte et une sortie, modifie un profil et avance l’horloge. Il couvre les douze cas d’utilisation ainsi que la carte, la promotion de la liste d’attente et la panne météo. Les contrats métier restent indépendants des services externes. Rapports : `backend/build/reports/tests/test/`, `backend/build/reports/cucumber/` et `frontend/playwright-report/`.
 
-Le workflow **Contrats CAR-HMS** se lance manuellement depuis l’onglet Actions; aucun déclenchement à chaque push. Il utilise Java 17, expire après 15 minutes et conserve les rapports pendant 90 jours, y compris après un échec. Les preuves disponibles et leurs limites sont détaillées dans le document de validation.
+Le workflow manuel **Système complet CAR-HMS** construit et exécute Compose sur Ubuntu, lance les tests, redémarre le backend et vérifie la persistance ainsi que l’absence de courriels en clair dans les charges de la base. Ses artefacts conservent les journaux et captures pendant 90 jours.
+
+## Documents et démonstration
+
+- [Rapport du livrable 3](docs/livrable-3.md)
+- [Démonstration vidéo](docs/livrable3/demo.mp4)
+- [Données CCN et provenance](backend/src/main/resources/data/README.md)
+- [Livrable 2](docs/livrable-2.md)
+- [Livrable 1](rapport/Livrable1_CAR-HMS.pdf)
+
+## Architecture et limites de déploiement
+
+Le domaine ne dépend ni de Spring, ni de JDBC, ni d’Angular. Les contrôleurs adaptent HTTP vers les commandes et lectures applicatives. Les adaptateurs réalisent les dépôts JDBC, le chiffrement, les sessions, BCrypt, SMTP, Open-Meteo et l’import CCN. Le fournisseur Leaflet est isolé derrière `MapAdapter`.
+
+La configuration Compose est une démonstration locale : comptes de test connus, courriels capturés et HTTP lié à la boucle locale. Pour un hébergement public : secrets distincts, TLS et `COOKIE_SECURE=true`, SMTP authentifié, retrait des données initiales (`SEED_DEMO=false`), `DEMO_MODE=false` et sauvegardes chiffrées. Les sessions résident en mémoire du backend; le verrou de base sérialise les commandes, adapté à un petit club mais limite le débit. Les détails et compromis figurent dans le rapport.

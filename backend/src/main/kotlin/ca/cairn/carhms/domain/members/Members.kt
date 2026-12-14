@@ -36,10 +36,11 @@ data class Member(val id: UUID, val email: String, var profile: MemberProfile, v
     fun certify(value: Certification, expected: Long) { ensure(version == expected,"VERSION_CONFLICT");certification=value;version++ }
 }
 data class Invitation(val code: String, val expiresAt: Instant?, var consumed: Boolean = false)
-interface MemberRepository { fun get(id: UUID): Member?; fun byEmail(email: String): Member?; fun save(member: Member) }
+interface MemberRepository { fun all(): List<Member> = emptyList(); fun get(id: UUID): Member?; fun byEmail(email: String): Member?; fun save(member: Member) }
 interface InvitationRepository { fun get(code: String): Invitation?; fun save(invitation: Invitation) }
 fun interface MemberFactory { fun create(email: String, profile: MemberProfile): Member }
 class MembersFacade(private val members: MemberRepository, private val invitations: InvitationRepository, private val factory: MemberFactory) {
+    fun all() = members.all()
     fun get(id: UUID) = members.get(id) ?: throw DomainViolation("MEMBER_NOT_FOUND")
     fun save(member: Member) = members.save(member)
     fun register(code: String,email: String,profile: MemberProfile,waiver: Waiver,now: Instant): Member {

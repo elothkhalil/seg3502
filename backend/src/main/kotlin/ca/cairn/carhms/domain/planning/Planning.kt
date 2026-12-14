@@ -7,7 +7,7 @@ import java.time.*
 import java.util.UUID
 
 enum class HikeStatus { OPEN, FULL, CLOSED, CANCELLED, FINISHED }
-data class HikeDetails(val title: String,val description: String,val startsAt: Instant,val durationMinutes: Int,val deadline: Instant,val capacity: Int) {
+data class HikeDetails(val title: String,val description: String,val startsAt: Instant,val durationMinutes: Int,val deadline: Instant,val capacity: Int,val meetingPoint: ca.cairn.carhms.domain.trails.GeoPoint? = null) {
     fun validate(now: Instant) {
         ensure(title.isNotBlank() && description.isNotBlank() && durationMinutes > 0 && capacity > 0,"INVALID_HIKE")
         ensure(now < deadline && deadline < startsAt && !deadline.isBefore(startsAt.minus(Duration.ofDays(14))),"INVALID_DATES")
