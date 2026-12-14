@@ -23,6 +23,9 @@ class SystemIntegrationTest {
  @Autowired lateinit var records: JdbcRecords
  @Autowired lateinit var accounts: JdbcAccounts
  @Autowired lateinit var members: JdbcMembers
+ @Autowired lateinit var commands: ca.cairn.carhms.application.usecases.implementation.CairnApplication
+ @Autowired lateinit var notificationRepository: JdbcNotifications
+ @Autowired lateinit var hikeRepository: JdbcHikes
  @Autowired lateinit var passwords: org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
  private fun login(email:String): MockHttpSession = mvc.perform(post("/api/auth/login").with(csrf()).param("username",email).param("password","CairnDemo2026!"))
    .andExpect(status().isOk).andReturn().request.session as MockHttpSession
@@ -69,4 +72,13 @@ class SystemIntegrationTest {
    assertTrue(mapper.readTree(mvc.perform(get("/api/bookings").session(member)).andReturn().response.contentAsString).any { it["id"].asText()==booking && it["status"].asText()=="CONFIRMED" })
    mvc.perform(post("/api/bookings/cancel").session(member).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(mapOf("requestId" to UUID.randomUUID(),"registrationId" to booking)))).andExpect(status().isOk)
  }
+ @Test fun `obsolete reminder suppression survives a fresh JDBC read`() {
+   val hike=hikeRepository.all().first()
+   val recipient=accounts.byEmail("admin@cairn.test")!!.memberId
+   val reminder=ca.cairn.carhms.domain.notifications.Notification(UUID.randomUUID(),"stale-"+UUID.randomUUID(),hike.id,recipient,"REMINDER","Obsolete")
+   notificationRepository.save(reminder)
+   commands.deliverPending()
+   assertEquals(ca.cairn.carhms.domain.notifications.Delivery.SUPPRESSED,notificationRepository.all().first { it.id==reminder.id }.delivery)
+ }
+
 }

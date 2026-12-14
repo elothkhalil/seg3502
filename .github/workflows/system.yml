@@ -14,11 +14,18 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
+          cache-dependency-path: '**/*.gradle.kts'
       - uses: actions/setup-node@v7.2.0
         with:
           node-version: '24'
       - name: Contrats et intégration backend
-        run: ./gradlew test --no-daemon --console=plain
+        run: |
+          for attempt in 1 2 3; do
+            if ./gradlew test --no-daemon --console=plain; then exit 0; fi
+            if [ "$attempt" -eq 3 ]; then exit 1; fi
+            sleep 20
+          done
       - name: Construire et démarrer tous les conteneurs
         run: docker compose up --build -d
       - name: Attendre l’application

@@ -186,7 +186,7 @@ Les tuiles sont fournies par OpenStreetMap, le tracé par la CCN. L’échec du 
 | Envoyer les rappels | Planificateur → file de notifications → SMTP | Contrats, adaptateur météo et panne réelle navigateur |
 | Rapport d’utilisation | Administration → Utilisation des sentiers | Projection contractuelle et consultation navigateur |
 
-Les lignes explicitent les fonctions de l’énoncé, y compris les traitements automatiques; elles ne redéfinissent pas la numérotation des contrats du livrable 2. Le backend exécute 122 scénarios Cucumber et 10 tests JUnit (132 vérifications). Le test Playwright traverse les acteurs et les états plutôt que de tester uniquement l’affichage des boutons.
+Les lignes explicitent les fonctions de l’énoncé, y compris les traitements automatiques; elles ne redéfinissent pas la numérotation des contrats du livrable 2. Le backend exécute 122 scénarios Cucumber et 11 tests JUnit (133 vérifications). Le test Playwright traverse les acteurs et les états plutôt que de tester uniquement l’affichage des boutons.
 
 La validation locale couvre les contrats, l’intégration Spring/JDBC et la compilation Angular. Le workflow `system.yml` exécute le montage Compose sur Ubuntu avec PostgreSQL et Mailpit, le test navigateur puis la persistance après redémarrage. Le statut et les journaux vérifiables sont disponibles dans [GitHub Actions](https://github.com/elothkhalil/seg3502/actions). Les preuves de la dernière exécution sont détaillées dans [validation](livrable3/validation.md).
 

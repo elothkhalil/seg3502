@@ -109,7 +109,7 @@ class CairnApplication(private val identity: IdentityFacade,private val members:
         notifications.all().filter { it.delivery == Delivery.PENDING }.forEach { n ->
             val h=planning.get(n.hikeId)
             if(n.kind == "REMINDER" && (h.status in setOf(HikeStatus.CANCELLED,HikeStatus.FINISHED) || now() >= h.details.startsAt || h.registrations.none { it.memberId == n.memberId && it.status == RegistrationStatus.CONFIRMED })) {
-                n.delivery=Delivery.SUPPRESSED;event("NotificationSuppressed",n.id)
+                notifications.suppressed(n);event("NotificationSuppressed",n.id)
             } else if(runCatching { email.send(n) }.getOrDefault(false)) { notifications.delivered(n,now());event("NotificationDelivered",n.id) }
         }
     } }

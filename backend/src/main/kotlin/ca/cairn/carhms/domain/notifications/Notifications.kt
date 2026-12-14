@@ -15,5 +15,6 @@ class NotificationsFacade(private val repository: NotificationRepository,private
     }
     fun all() = repository.all()
     fun delivered(value: Notification,at: Instant) { value.delivery=Delivery.DELIVERED;value.deliveredAt=at;repository.save(value) }
+    fun suppressed(value: Notification) { value.delivery=Delivery.SUPPRESSED;repository.save(value) }
     fun suppressReminders(hikeId: UUID): List<Notification> = all().filter { it.hikeId == hikeId && it.kind == "REMINDER" && it.delivery == Delivery.PENDING }.onEach { it.delivery=Delivery.SUPPRESSED;repository.save(it) }
 }
