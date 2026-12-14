@@ -1,0 +1,11 @@
+flowchart LR
+  B[Navigateur] -->|HTTP localhost:8080| F[frontend : Nginx / Angular]
+  F -->|/api HTTP :8090| A[backend : Spring Boot / JRE 17]
+  A -->|JDBC réseau Compose| P[db : PostgreSQL 17]
+  A -->|SMTP :1025| M[mail : Mailpit]
+  A -->|HTTPS| W[Open-Meteo]
+  B -->|HTTPS tuiles| O[OpenStreetMap]
+  P --- V[(volume database)]
+  A --- K[(volume keys)]
+  C[GeoJSON CCN embarqué] --> A
+  R[Navigateur du correcteur] -->|localhost:8025| M

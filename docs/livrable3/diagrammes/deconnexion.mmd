@@ -1,0 +1,5 @@
+flowchart LR
+ M[Membre connecté] --> D[Déconnexion]
+ D --> I[Session invalidée côté serveur]
+ I --> P[Accueil public et bouton Connexion]
+ P --> R[Les prochaines lectures privées sont refusées]

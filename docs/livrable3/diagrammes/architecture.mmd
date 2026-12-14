@@ -1,0 +1,8 @@
+flowchart TB
+  U[Interface Angular] --> H[Adaptateur HTTP et sécurité Spring]
+  H --> A[Commandes CairnApplication et lectures applicatives]
+  A --> D[Façades et agrégats du domaine]
+  A --> P[Ports : transactions, météo, courriel, hachage]
+  J[Adaptateurs JDBC et fabriques] -. implémentent .-> D
+  X[SMTP, Open-Meteo, BCrypt, horloge] -. implémentent .-> P
+  J --> DB[(PostgreSQL)]

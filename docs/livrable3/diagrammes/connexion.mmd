@@ -1,0 +1,6 @@
+flowchart LR
+ V[Visiteur : sorties publiques] --> C[Bouton Connexion]
+ C --> F[Courriel et mot de passe]
+ F --> S{Session acceptée ?}
+ S -->|Oui| M[Accueil connecté et actions selon le rôle]
+ S -->|Non| E[Message explicite, formulaire conservé]

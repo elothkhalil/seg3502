@@ -1,10 +1,10 @@
 # CAR-HMS — Livrable 3
 
-**Application complète de gestion des randonnées du Club Cairn**  
-**Cours :** SEG 3502 — Automne 2026  
-**Professeur :** Kalenji Kalala  
-**Date :** 14 décembre 2026  
-**Équipe :** Mohamed Khalil EL OTHMANI et Mohamed Khalil Mehdaoui  
+**Application complète de gestion des randonnées du Club Cairn**<br>
+**Cours :** SEG 3502 — Automne 2026<br>
+**Professeur :** Kalenji Kalala<br>
+**Date :** 14 décembre 2026<br>
+**Équipe :** Mohamed Khalil EL OTHMANI et Mohamed Khalil Mehdaoui<br>
 **Dépôt :** https://github.com/elothkhalil/seg3502
 
 | Membre | Numéro étudiant | Identifiant GitHub | Contribution déclarée |
@@ -34,6 +34,8 @@ Cette répartition organise la responsabilité du livrable; elle ne présente pa
 |---|---|
 | Catalogue CCN répliqué | Huit segments réels autorisés à la randonnée, toutes saisons, difficulté « Easy / Facile », extraits de la couche officielle. Le fichier GeoJSON et sa provenance sont versionnés. Un segment n’est pas présenté comme un itinéraire complet. La réplication autorisée par l’énoncé permet de démarrer sans dépendre d’ArcGIS. |
 | Géométrie et rendez-vous | `GeoPoint` valide latitude et longitude; `Trail.geometry` conserve plusieurs lignes; `HikeDetails.meetingPoint` est facultatif. Les DTO exposent le tracé et les coordonnées sans divulguer les profils des membres. Une absence de point explicite utilise le départ du segment. |
+| Ports de lecture | `MemberRepository.all()` et `TrailRepository.all()` étendent les ports avec une valeur par défaut compatible; les adaptateurs JDBC les réalisent pour les écrans d’administration et de sélection. |
+| Persistance d’une suppression | `NotificationsFacade.suppressed()` sauvegarde explicitement le statut d’un rappel obsolète : les dépôts JDBC renvoient des objets détachés, contrairement aux ébauches mémoire. Un test relit la notification depuis le dépôt pour vérifier la correction. |
 | Compatibilité des contrats | Les nouveaux paramètres ont des valeurs par défaut. Les contrats existants restent exécutables; trois scénarios vérifient la sauvegarde d’un point et le refus de coordonnées hors limites. |
 | Lectures de l’interface | `ReadApplication` fournit profil courant, inscriptions, sorties gérées, membres, catalogue et notifications. `SystemApplication` contrôle les traitements et le mode démonstration. Les contrôleurs n’injectent aucun dépôt. |
 | Comptes et habilitations | Un compte possède un rôle administrateur ou randonneur. L’habilitation organisateur dépend de la certification du membre, vérifiée lors de la commande métier; masquer un bouton ne remplace pas ce contrôle. |
@@ -96,6 +98,8 @@ flowchart LR
 
 Quatre services Compose sont construits ou téléchargés par une commande. Nginx sert Angular et relaie l’API sur la même origine, ce qui évite une configuration CORS permissive. PostgreSQL n’est accessible que dans le réseau Compose. Les ports publics sont liés à 127.0.0.1. Le backend attend la disponibilité de PostgreSQL. Un redémarrage garde la base et la clé, mais invalide les sessions en mémoire et le décalage de l’horloge de démonstration.
 
+Les [diagrammes exportés en SVG et leurs sources Mermaid](livrable3/diagrammes/) sont également fournis pour consultation indépendante.
+
 ## 6. Interface, maquette et storyboards
 
 La maquette décrit la structure commune : identité et navigation en haut, contexte de la tâche, filtres ou formulaire, carte et actions clairement nommées. Les captures suivantes proviennent de l’application exécutée, et non d’un écran fictif.
@@ -155,6 +159,7 @@ flowchart LR
 
 ![Accueil et catalogue](livrable3/accueil.png)
 ![Inscription confirmée](livrable3/inscription.png)
+![Liste d’attente et position](livrable3/liste-attente.png)
 
 ## 7. Fonctionnalité bonus : Carte de randonnée
 
@@ -165,6 +170,26 @@ Le fournisseur est isolé dans `frontend/src/map-adapter.ts` derrière l’inter
 - Persistance de `GeoPoint` dans la randonnée et publication sur la carte visible aux visiteurs.
 - Transmission de la localisation au service météo et aux notifications.
 - Contrat `create-hike.feature` étendu : point valide sauvegardé, latitude invalide refusée, longitude invalide refusée, sans mutation partielle.
+
+```mermaid
+classDiagram
+  class GeoPoint {
+    +Double latitude
+    +Double longitude
+  }
+  class Trail {
+    +geometry : lignes de points
+  }
+  class HikeDetails {
+    +meetingPoint : GeoPoint?
+  }
+  class Hike
+  Hike *-- HikeDetails
+  HikeDetails o-- "0..1" GeoPoint : rendez-vous
+  Trail o-- "0..*" GeoPoint : lignes du tracé
+```
+
+L’application adapte `MeetingPointQuery` vers `GeoPoint` à la création. `HikeSummary.meetingCoordinates` et `HikeSummary.geometry` alimentent la consultation; les rappels utilisent la localisation propre à l’événement lorsqu’elle existe. Ces ajouts conservent les règles de capacité, de certification et d’échéance.
 
 Les tuiles sont fournies par OpenStreetMap, le tracé par la CCN. L’échec du chargement de tuiles n’empêche pas l’affichage des vecteurs déjà reçus ni les autres fonctions du club.
 
@@ -207,7 +232,7 @@ La démonstration suit les rôles visiteur, randonneur, organisateur et administ
 
 **Parties concernées :** `backend/src/main/kotlin/ca/cairn/carhms/infrastructure/`, les extensions des DTO, objets-valeurs et services applicatifs, `frontend/`, les tests d’intégration et scénarios additionnels, `compose.yml`, les Dockerfiles, les workflows et le présent rapport. Les contrats du livrable 2 servent de référence de comportement; leur présence ne signifie pas que le nouveau code a été vérifié manuellement ligne par ligne.
 
-**Vérifications :** exécution des contrats existants et des extensions, compilation de production Angular, tests HTTP/JDBC, test Playwright des parcours, examen de captures, contrôle du déploiement et des journaux. Ces vérifications mesurent les comportements couverts; elles ne prouvent pas l’absence de toute erreur. La narration de la vidéo est une voix de synthèse; les images montrent l’application en cours d’exécution.
+**Vérifications :** exécution des contrats existants et des extensions, compilation de production Angular, tests HTTP/JDBC, test Playwright des parcours, examen de captures, contrôle du déploiement et des journaux. Ces vérifications mesurent les comportements couverts; elles ne prouvent pas l’absence de toute erreur. La narration de la vidéo est une voix de synthèse; les images proviennent de l’application en cours d’exécution. Le montage conserve les actions et prolonge certains écrans pendant les explications, sans fabriquer de résultat fonctionnel.
 
 ## 11. Références
 

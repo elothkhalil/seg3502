@@ -1,0 +1,7 @@
+flowchart LR
+ O[Organisateur certifié] --> G[Organiser puis Créer]
+ G --> T[Titre, sentier, dates, durée et capacité]
+ T --> C[Tracé CCN et choix du rendez-vous sur la carte]
+ C --> V[Publication et validation métier]
+ V -->|Valide| L[Sortie gérée et disponible aux membres]
+ V -->|Refus| E[Erreur expliquée, saisie conservée]

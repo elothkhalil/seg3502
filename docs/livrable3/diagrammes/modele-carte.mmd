@@ -1,0 +1,15 @@
+classDiagram
+  class GeoPoint {
+    +Double latitude
+    +Double longitude
+  }
+  class Trail {
+    +geometry : lignes de points
+  }
+  class HikeDetails {
+    +meetingPoint : GeoPoint?
+  }
+  class Hike
+  Hike *-- HikeDetails
+  HikeDetails o-- "0..1" GeoPoint : rendez-vous
+  Trail o-- "0..*" GeoPoint : lignes du tracé

@@ -1,0 +1,9 @@
+flowchart LR
+ A[Accueil et filtres] --> D[Détail, tracé et rendez-vous]
+ D --> C{Membre connecté ?}
+ C -->|Non| L[Connexion puis choix de sortie]
+ C -->|Oui| S[Confirmer ou rejoindre la liste d’attente]
+ S --> V[Contrôle adhésion, niveau, date et doublon]
+ V --> B[Mes inscriptions : confirmée ou position en attente]
+ B --> R[Désinscription avant échéance]
+ R --> P[Promotion automatique du premier admissible]
